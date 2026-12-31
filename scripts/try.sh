@@ -8,12 +8,12 @@ set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 version="$("$here/version.sh")"
-archive="$1/dot-ai-tui-$version-$2.tar.gz"
+archive="$1/dot-ai-$version-$2.tar.gz"
 work="$(mktemp -d)"
 trap 'rm -rf "${work:?}"' EXIT
 # From standard input: the tar of Windows reads C:\ in a name as a computer.
 tar -xzf - -C "$work" <"$archive"
-for file in LICENSE-APACHE LICENSE-MIT THIRD-PARTY-LICENSES.txt dot-ai-tui.1; do
+for file in LICENSE-APACHE LICENSE-MIT THIRD-PARTY-LICENSES.txt dot-ai.1; do
   [[ -s "$work/$file" ]] || {
     echo "try.sh: no $file in $archive" >&2
     exit 1
@@ -21,9 +21,9 @@ for file in LICENSE-APACHE LICENSE-MIT THIRD-PARTY-LICENSES.txt dot-ai-tui.1; do
 done
 suffix=""
 [[ "$2" != windows-* ]] || suffix=.exe
-said="$("$work/dot-ai-tui$suffix" --version | tr -d '\r')"
-[[ "$said" == "dot-ai-tui $version" ]] || {
-  echo "try.sh: it says '$said', not 'dot-ai-tui $version'" >&2
+said="$("$work/dot-ai$suffix" --version | tr -d '\r')"
+[[ "$said" == "dot-ai $version" ]] || {
+  echo "try.sh: it says '$said', not 'dot-ai $version'" >&2
   exit 1
 }
 echo "try.sh: OK (${archive##*/})"

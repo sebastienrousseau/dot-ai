@@ -7,4 +7,4 @@ A version without a change in this program says so.
 
 - First release from a repository of its own. Until 0.2.582 the program was a
   part of [dotfiles](https://github.com/sebastienrousseau/dotfiles), and its history came along.
-- What it does has not changed.
+- The program is `dot-ai`, no longer `dot-ai-tui`. What it does has not changed.
