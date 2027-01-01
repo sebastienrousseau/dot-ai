@@ -54,7 +54,9 @@ impl Screen {
     pub(super) fn person(&mut self, msg: tea::Msg<Message>) -> tea::Cmd<Message> {
         let by_hand = matches!(msg, tea::Msg::KeyPress(_) | tea::Msg::MouseClick(_));
         let now = (self.world.now)();
-        if by_hand && decide::asks_again(self.ground_asked, now) {
+        // Either way: the clock may have been set back.
+        let since = now.abs_diff(self.ground_asked);
+        if by_hand && decide::is_reached(since, decide::ASKED_LONG_AGO) {
             return tea::batch([self.ask_ground(), self.does(msg)]);
         }
         self.does(msg)

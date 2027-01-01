@@ -208,13 +208,6 @@ pub const fn asks_around(is_in_tmux: bool, is_plain: bool) -> bool {
     is_in_tmux && !is_plain
 }
 
-/// Whether the ground is asked again, when it was `asked` and it is `now`. A
-/// clock that was set back does not stop it for longer than the answer takes.
-#[must_use]
-pub const fn asks_again(asked: u64, now: u64) -> bool {
-    now < asked || now - asked >= ASKED_LONG_AGO
-}
-
 /// Whether a turn is running.
 #[must_use]
 pub const fn is_busy(state: u8) -> bool {

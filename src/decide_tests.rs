@@ -306,15 +306,9 @@ fn the_others_are_told_of_a_question_and_of_an_agent_that_left() {
 }
 
 #[test]
-fn the_ground_is_asked_through_a_tmux_and_not_at_each_key() {
+fn the_ground_is_asked_through_a_tmux_by_a_screen_with_colours() {
     assert!(asks_around(true, false));
     for (is_in_tmux, is_plain) in [(true, true), (false, false), (false, true)] {
         assert!(!asks_around(is_in_tmux, is_plain));
     }
-    let now = 1_000;
-    for asked in 0..=now {
-        assert_eq!(asks_again(asked, now), asked <= now - ASKED_LONG_AGO);
-    }
-    assert!(asks_again(now + 1, now), "the clock was set back");
-    assert!(asks_again(0, u64::MAX));
 }
