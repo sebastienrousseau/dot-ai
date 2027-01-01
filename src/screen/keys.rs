@@ -27,8 +27,6 @@ pub const FOLLOW_NO_MORE: &str = "\x1b[?2031l";
 const ASK_AROUND: &str = "\x1bPtmux;\x1b\x1b]11;?\x1b\x1b\\\x1b\\";
 /// How long that takes at most, before the tmux is asked again.
 const AROUND: Duration = Duration::from_millis(300);
-/// The seconds after which a key or a click asks again.
-const ASKED_LONG_AGO: u64 = 2;
 
 /// Lends the terminal to `program`, which gives it back with `then`.
 pub(super) fn lend(program: Program, then: Message) -> tea::Cmd<Message> {
@@ -42,7 +40,7 @@ impl Screen {
     fn ask_ground(&mut self) -> tea::Cmd<Message> {
         self.ground_asked = (self.world.now)();
         let own = tea::request_background_color();
-        if self.world.stays_in.is_none() || self.world.plain {
+        if !decide::asks_around(self.world.stays_in.is_some(), self.world.plain) {
             return own;
         }
         tea::batch([
@@ -55,8 +53,8 @@ impl Screen {
     /// What the person or the terminal did.
     pub(super) fn person(&mut self, msg: tea::Msg<Message>) -> tea::Cmd<Message> {
         let by_hand = matches!(msg, tea::Msg::KeyPress(_) | tea::Msg::MouseClick(_));
-        let since = (self.world.now)().saturating_sub(self.ground_asked);
-        if by_hand && since >= ASKED_LONG_AGO {
+        let now = (self.world.now)();
+        if by_hand && decide::asks_again(self.ground_asked, now) {
             return tea::batch([self.ask_ground(), self.does(msg)]);
         }
         self.does(msg)
