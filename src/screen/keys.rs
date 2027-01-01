@@ -28,7 +28,7 @@ const ASK_AROUND: &str = "\x1bPtmux;\x1b\x1b]11;?\x1b\x1b\\\x1b\\";
 /// How long that takes at most, before the tmux is asked again.
 const AROUND: Duration = Duration::from_millis(300);
 /// The seconds after which a key or a click asks again.
-const ASKED_LONG_AGO: u64 = 5;
+const ASKED_LONG_AGO: u64 = 2;
 
 /// Lends the terminal to `program`, which gives it back with `then`.
 pub(super) fn lend(program: Program, then: Message) -> tea::Cmd<Message> {

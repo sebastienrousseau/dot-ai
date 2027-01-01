@@ -420,7 +420,7 @@ fn a_terminal_that_says_nothing_is_asked_through_the_tmux() {
     let asked = String::from_utf8_lossy(&test.output()[before..]).into_owned();
     assert!(asked.contains("]11;?"), "then the tmux, which knows by now");
     assert!(!sends(&mut test, "a"), "it was asked a moment ago");
-    NOW.store(1005, Ordering::Relaxed);
+    NOW.store(1002, Ordering::Relaxed);
     assert!(sends(&mut test, "b"), "a key, a while later");
     assert!(!sends(&mut test, "c"));
 }
