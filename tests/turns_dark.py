@@ -25,6 +25,8 @@ ASKS = re.compile(
 INK = re.compile(rb"38[;:]2[;:]{1,2}(\d+)[;:](\d+)[;:](\d+)")
 # Whether the terminal tells, and what the person does.
 HOWS = ((True, "report"), (False, "focus"), (False, "quick focus"), (False, "key"))
+# More questions than this for two turns are an echo that does not end.
+MANY = 40
 # The quiet ink of src/colours/dot.env tells which of the two themes is drawn.
 QUIET = {(74, 75, 101): "light", (180, 180, 209): "dark"}
 
@@ -35,7 +37,7 @@ class Terminal:
     def __init__(self, program, in_tmux, tells, dark):
         self.home = tempfile.mkdtemp(prefix="dot-dark.", dir="/tmp")
         self.tells, self.dark, self.follows, self.rest = tells, dark, False, b""
-        self.said, self.start = [], time.time()
+        self.said, self.asked, self.start = [], [], time.time()
         self.env = {
             "HOME": self.home,
             "TMUX_TMPDIR": self.home,
@@ -85,6 +87,7 @@ class Terminal:
             last = 0
             for ask in ASKS.finditer(got):
                 self.note("program", ask[0])
+                self.asked.append(ask[0])
                 self.write(self.answer(ask))
                 last = ask.end()
             self.rest = got[last:][-32:]
@@ -138,6 +141,9 @@ def case(program, in_tmux, tells, how):
                 said = "\n    ".join(terminal.said[-40:])
                 return name, f"it did not turn {wanted}\n    {said}"
             terminal.pause(0.5)
+        asked = sum(b"]11;?" in ask for ask in terminal.asked)
+        if asked > MANY:
+            return name, f"{asked} questions for the ground in two turns"
         return name, ""
     finally:
         terminal.close()
