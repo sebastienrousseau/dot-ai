@@ -3,6 +3,17 @@
 The dot family releases together, and every member has the same version.
 A version without a change in this program says so.
 
+## [0.2.584]
+
+- The colours follow a terminal that turns from light to dark while the program
+  runs, also one that does not say so: coming back to the window, a key or a
+  click asks it again. The tmux around the program answered with the old colour.
+- Text on a raised ground has an ink of its own, so that it can be read at 7:1
+  even before the colours have changed.
+- The bar of the dotfiles is there at the bottom: session, folder and time.
+  Without their tmux settings there is no bar, as before. The line `1:env` on
+  top is gone.
+
 ## [0.2.583]
 
 - First release from a repository of its own. Until 0.2.582 the program was a

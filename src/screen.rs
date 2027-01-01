@@ -103,6 +103,8 @@ pub enum Message {
     News,
     /// The moving sign moves on.
     Tick,
+    /// The tmux has heard which ground the terminal has now.
+    Ground,
     /// A program that had the terminal has ended.
     Back,
     /// The editor has: the message is in this file.
@@ -227,6 +229,8 @@ pub struct Screen {
     asked: Asked,
     ticks: usize,
     ticking: bool,
+    /// When the terminal was last asked for its ground.
+    ground_asked: u64,
     runs: u64,
     news: Outlet,
     heard: Receiver<News>,
@@ -299,6 +303,7 @@ impl Screen {
             asked: Asked::default(),
             ticks: 0,
             ticking: false,
+            ground_asked: 0,
             runs: 0,
             news,
             heard,
@@ -470,6 +475,7 @@ impl tea::Model for Screen {
                 self.ticked();
                 tea::Cmd::none()
             }
+            tea::Msg::App(Message::Ground) => tea::request_background_color(),
             tea::Msg::App(Message::Edited(path)) => {
                 self.edited(&path);
                 tea::Cmd::none()
