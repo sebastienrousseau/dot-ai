@@ -7,7 +7,8 @@ A version without a change in this program says so.
 
 - The `dot` of Graphviz is not taken for that of the dotfiles any more. Where
   ours is missing, each thing that needs it says so; the thread showed the help
-  of Graphviz as the agent's answer.
+  of Graphviz as the agent's answer. A program of that name that does not
+  say its version within five seconds is not ours.
 - A click on "+ New" goes to the box to write in, also from the search field.
 - Why an agent was stopped, such as a limit that is reached, stays in sight
   when a last tool call comes after it. It was folded away with the work.
