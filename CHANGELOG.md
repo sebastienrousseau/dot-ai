@@ -5,6 +5,8 @@ A version without a change in this program says so.
 
 ## [0.2.584]
 
+- Why an agent was stopped, such as a limit that is reached, stays in sight
+  when a last tool call comes after it. It was folded away with the work.
 - `dot ai status`, the bar of tmux and the notification know of an agent of
   `dot ai` that waits for the person. They knew only of agents with hooks.
 - A first message that is a command which starts an AI tool, such as
