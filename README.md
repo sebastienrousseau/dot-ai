@@ -8,19 +8,19 @@ the agent does, answers what it asks, looks at the diff and commits it.
 It is written in Rust with
 [petitcarnets](https://crates.io/crates/petitcarnets), its only dependency,
 which has none itself. [ADR-026](https://github.com/sebastienrousseau/dotfiles/blob/main/docs/adr/ADR-026-terminal-programs-in-rust.md)
-says why. It runs on macOS and Linux. The program is called `dot-ai-tui`.
+says why. It runs on macOS and Linux.
 
 | Command | What it does |
 | :--- | :--- |
-| `dot-ai-tui` | opens the screen, or goes back to the one there is |
-| `dot-ai-tui -c`, `-r` | the same, at the latest thread of this folder, or at the list |
-| `dot-ai-tui cost [options]` | what agent sessions cost: `dot ai cost show` |
-| `dot-ai-tui watch` | follows the agents' states: `dot ai status --watch` |
-| `dot-ai-tui --log-event …` | adds a run to the run log, for `dot-ai-log` |
-| `dot-ai-tui --version` | prints `dot-ai-tui <version>` |
-| `dot-ai-tui --help` | prints these commands; an unknown word is an error |
+| `dot-ai` | opens the screen, or goes back to the one there is |
+| `dot-ai -c`, `-r` | the same, at the latest thread of this folder, or at the list |
+| `dot-ai cost [options]` | what agent sessions cost: `dot ai cost show` |
+| `dot-ai watch` | follows the agents' states: `dot ai status --watch` |
+| `dot-ai --log-event …` | adds a run to the run log, for `dot-ai-log` |
+| `dot-ai --version` | prints `dot-ai <version>` |
+| `dot-ai --help` | prints these commands; an unknown word is an error |
 
-The status is 0, or 1 after a line `dot-ai-tui: <why>`. The screen needs a
+The status is 0, or 1 after a line `dot-ai: <why>`. The screen needs a
 terminal.
 
 ## Install
@@ -30,7 +30,7 @@ With [dotfiles](https://github.com/sebastienrousseau/dotfiles) it is there alrea
 ```sh
 version=0.2.583 system=linux-amd64 # or linux-arm64, darwin-amd64, darwin-arm64
 gh release download "v$version" --repo sebastienrousseau/dot-ai \
-  --pattern "dot-ai-tui-$version-$system.tar.gz" --pattern 'SHA256SUMS*'
+  --pattern "dot-ai-$version-$system.tar.gz" --pattern 'SHA256SUMS*'
 ```
 
 ## Check a Release
@@ -42,11 +42,11 @@ cosign verify-blob --bundle SHA256SUMS.sigstore.json \
   --certificate-identity "https://github.com/sebastienrousseau/dot-ai/.github/workflows/release.yml@refs/tags/v$version" \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com SHA256SUMS
 sha256sum --ignore-missing -c SHA256SUMS
-mkdir -p ~/.local/bin && tar -xzf "dot-ai-tui-$version-$system.tar.gz" -C ~/.local/bin dot-ai-tui
-mkdir -p ~/.local/share/man/man1 && tar -xzf "dot-ai-tui-$version-$system.tar.gz" -C ~/.local/share/man/man1 dot-ai-tui.1
+mkdir -p ~/.local/bin && tar -xzf "dot-ai-$version-$system.tar.gz" -C ~/.local/bin dot-ai
+mkdir -p ~/.local/share/man/man1 && tar -xzf "dot-ai-$version-$system.tar.gz" -C ~/.local/share/man/man1 dot-ai.1
 ```
 
-`gh attestation verify dot-ai-tui-*.tar.gz --repo sebastienrousseau/dot-ai` says which commit and workflow made it.
+`gh attestation verify dot-ai-*.tar.gz --repo sebastienrousseau/dot-ai` says which commit and workflow made it.
 
 ## How an agent is run
 

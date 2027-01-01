@@ -4,13 +4,13 @@
 #
 # build.sh --version X.Y.Z [--output DIR] [--targets "os/cpu ..."]
 #
-# Builds dot-ai-tui for each target into DIR (default: dist), one archive each, with
+# Builds dot-ai for each target into DIR (default: dist), one archive each, with
 # its manual page and the licence texts of what is in it, and SHA256SUMS. The same commit gives the
 # same bytes on every computer. darwin needs a Mac: only Apple's linker makes
 # its programs.
 set -euo pipefail
 
-NAME=dot-ai-tui
+NAME=dot-ai
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 VERSION=""
 OUT_DIR=dist
