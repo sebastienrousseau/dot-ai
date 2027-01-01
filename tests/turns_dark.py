@@ -23,6 +23,8 @@ ASKS = re.compile(
     rb"\x1b\](1[01]);\?(\x07|\x1b\\)|\x1b\[c|\x1b\[>c|\x1b\[6n|\x1b\[\?2031h"
 )
 INK = re.compile(rb"38[;:]2[;:]{1,2}(\d+)[;:](\d+)[;:](\d+)")
+# Whether the terminal tells, and what the person does.
+HOWS = ((True, "report"), (False, "focus"), (False, "quick focus"), (False, "key"))
 # The quiet ink of src/colours/dot.env tells which of the two themes is drawn.
 QUIET = {(74, 75, 101): "light", (180, 180, 209): "dark"}
 
@@ -33,6 +35,7 @@ class Terminal:
     def __init__(self, program, in_tmux, tells, dark):
         self.home = tempfile.mkdtemp(prefix="dot-dark.", dir="/tmp")
         self.tells, self.dark, self.follows, self.rest = tells, dark, False, b""
+        self.said, self.start = [], time.time()
         self.env = {
             "HOME": self.home,
             "TMUX_TMPDIR": self.home,
@@ -60,6 +63,18 @@ class Terminal:
         known = {b"\x1b[c": b"\x1b[?62;4c", b"\x1b[>c": b"\x1b[>1;10;0c"}
         return known.get(ask[0], b"\x1b[1;1R")
 
+    def write(self, data):
+        self.note("terminal", data)
+        os.write(self.fd, data)
+
+    def note(self, who, what):
+        """Kept for a case that fails: who said what, and when."""
+        self.said.append(f"{time.time() - self.start:7.3f} {who}: {what!r}")
+
+    def pause(self, seconds):
+        """Answers for that long, whatever is drawn."""
+        self.until("no theme", seconds)
+
     def until(self, wanted, seconds):
         """Whether the theme `wanted` is drawn within that time."""
         end = time.time() + seconds
@@ -69,10 +84,13 @@ class Terminal:
             got = self.rest + os.read(self.fd, 65536)
             last = 0
             for ask in ASKS.finditer(got):
-                os.write(self.fd, self.answer(ask))
+                self.note("program", ask[0])
+                self.write(self.answer(ask))
                 last = ask.end()
             self.rest = got[last:][-32:]
             drawn = [QUIET.get(tuple(map(int, c))) for c in INK.findall(got)]
+            for theme in sorted({theme for theme in drawn if theme}):
+                self.note("program", f"draws {theme}")
             if wanted in drawn:
                 return True
         return False
@@ -80,14 +98,14 @@ class Terminal:
     def turn(self, how):
         self.dark = not self.dark
         if self.tells and self.follows:
-            os.write(self.fd, b"\x1b[?997;1n" if self.dark else b"\x1b[?997;2n")
-        if how == "focus":
-            os.write(self.fd, b"\x1b[O")
-            self.until(None, 0.3)
-            os.write(self.fd, b"\x1b[I")
+            self.write(b"\x1b[?997;1n" if self.dark else b"\x1b[?997;2n")
+        if how in ("focus", "quick focus"):
+            self.write(b"\x1b[O")
+            self.pause(0.3 if how == "focus" else 0)
+            self.write(b"\x1b[I")
         elif how == "key":
             time.sleep(2.1)  # It asks at most once in two seconds.
-            os.write(self.fd, b"x")
+            self.write(b"x")
 
     def close(self):
         quiet = {"stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
@@ -113,12 +131,13 @@ def case(program, in_tmux, tells, how):
     try:
         if not terminal.until("light", 20):
             return name, "it did not open in light"
-        terminal.until(None, 1)
+        terminal.pause(1)
         for wanted in ("dark", "light"):
             terminal.turn(how)
             if not terminal.until(wanted, 10):
-                return name, f"it did not turn {wanted}"
-            terminal.until(None, 0.5)
+                said = "\n    ".join(terminal.said[-40:])
+                return name, f"it did not turn {wanted}\n    {said}"
+            terminal.pause(0.5)
         return name, ""
     finally:
         terminal.close()
@@ -128,9 +147,11 @@ def main():
     program = os.path.realpath(sys.argv[1])
     failed = 0
     for in_tmux in (True, False):
-        for tells, how in ((True, "report"), (False, "focus"), (False, "key")):
+        for tells, how in HOWS:
             name, fault = case(program, in_tmux, tells, how)
-            print(f"{'FAIL' if fault else 'ok  '} {name}{': ' + fault if fault else ''}")
+            print(
+                f"{'FAIL' if fault else 'ok  '} {name}{': ' + fault if fault else ''}"
+            )
             failed += bool(fault)
     return 1 if failed else 0
 
