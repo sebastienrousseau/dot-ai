@@ -696,6 +696,7 @@ fn the_rest_of_dot_knows_of_an_agent_that_waits_for_the_person() {
 fn a_session_that_a_thread_leaves_is_gone() {
     let stage = Stage::new(AGENT);
     let mut screen = Screen::new(stage.world(), "");
+    let later = || 1_000_060;
     let head = &mut screen.live[0].talk.head;
     (head.agent, head.session) = ("claude".into(), "s1".into());
     head.folder = "/harbor".into();
@@ -703,8 +704,15 @@ fn a_session_that_a_thread_leaves_is_gone() {
     screen.tell();
     assert_eq!(told(&stage), "running");
     screen.live[0].talk.head.session = "s2".into();
+    screen.world.now = later;
     screen.tell();
     assert_eq!(told(&stage), "gone");
+    let gone = fs::read(stage.folder.path.join("agents/claude/s1.json")).unwrap();
+    let gone = Event::parse(&gone).unwrap();
+    assert_eq!(
+        (gone.event.as_str(), gone.second),
+        ("SessionEnd", 1_000_060)
+    );
     let other = stage.folder.path.join("agents/claude/s2.json");
     let other = Event::parse(&fs::read(other).unwrap()).unwrap();
     assert_eq!(other.state, "running");
