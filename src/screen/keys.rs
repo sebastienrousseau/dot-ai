@@ -6,7 +6,7 @@
 use super::frame::{self, Click};
 use super::menu::{Choice, Source};
 use super::timeline::Action;
-use super::{BACK, Command, EMPTY, Focus, LEAVE, Message, Screen};
+use super::{BACK, Command, EMPTY, Focus, LEAVE, Message, SHELL, Screen};
 use crate::decide;
 use crate::threads::Item;
 use petitcarnets as tea;
@@ -133,7 +133,8 @@ impl Screen {
         if name == "ctrl+c" {
             return self.cancel();
         }
-        if !matches!(name.as_str(), "ctrl+d" | "ctrl+x" | "esc") {
+        let sends_it = name == "enter" && self.again == SHELL;
+        if !sends_it && !matches!(name.as_str(), "ctrl+d" | "ctrl+x" | "esc") {
             self.again = "";
         }
         if self.menu.is_some() {
@@ -327,7 +328,7 @@ impl Screen {
                 if let Some(cmd) = self.run_text(&text) {
                     return cmd;
                 }
-                if self.is_elsewhere(&text) {
+                if self.is_elsewhere(&text) || self.is_for_a_shell(&text) {
                     return tea::Cmd::none();
                 }
                 self.composer.set_value("");

@@ -598,3 +598,57 @@ fn a_command_of_claude_code_that_is_done_elsewhere_says_how() {
     screen.live[0].talk.commands.push(own);
     assert!(!screen.is_elsewhere("/vim") && !screen.is_elsewhere("/unknown"));
 }
+
+#[test]
+fn a_command_that_starts_an_ai_tool_is_no_paid_prompt_by_accident() {
+    let stage = Stage::new(AGENT);
+    let asks = "run it in a shell. Enter again sends it";
+    for text in [
+        "cd ~/Code/draft && claude --resume f9505b79",
+        "cd a && cd b && codex resume",
+        "claude -c",
+        "cd x && claude",
+    ] {
+        let mut test = stage.open(120, 50);
+        test.type_text(text);
+        press(&mut test, "enter");
+        shows(&test, asks);
+        assert_eq!(test.model().composer.value(), text, "it is still there");
+        assert!(test.model().talk().items.is_empty(), "nothing was sent");
+    }
+    // The person means it: the key again.
+    let mut test = stage.open(120, 50);
+    test.type_text("claude -c");
+    press(&mut test, "enter");
+    press(&mut test, "enter");
+    wait(&mut test, "Done now.");
+    // Another key between is another thought: it asks anew.
+    let mut test = stage.open(120, 50);
+    test.type_text("claude -c");
+    press(&mut test, "enter");
+    test.type_text("x");
+    press(&mut test, "enter");
+    shows(&test, asks);
+}
+
+#[test]
+fn a_message_about_a_command_is_sent_at_once() {
+    let stage = Stage::new(AGENT);
+    for text in [
+        "claude is slow, why?",
+        "explain cd x && claude --resume",
+        "claude",
+        "cd x && make test",
+        "codex resumes badly",
+    ] {
+        let mut test = stage.open(120, 50);
+        send(&mut test, text);
+        wait(&mut test, "Done now.");
+    }
+    // In a thread that has begun it may well be an answer.
+    let mut test = stage.open(120, 50);
+    send(&mut test, "hello");
+    wait(&mut test, "Done now.");
+    send(&mut test, "claude --resume x");
+    hides(&test, "run it in a shell");
+}

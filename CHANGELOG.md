@@ -5,6 +5,9 @@ A version without a change in this program says so.
 
 ## [0.2.584]
 
+- A first message that is a command which starts an AI tool, such as
+  `cd x && claude --resume`, is not sent at once: it says to run it in a shell,
+  and Enter again sends it.
 - The colours follow a terminal that turns from light to dark while the program
   runs, also one that does not say so: coming back to the window, a key or a
   click asks it again. The tmux around the program answered with the old colour.

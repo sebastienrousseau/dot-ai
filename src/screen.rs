@@ -239,6 +239,9 @@ pub struct Screen {
 /// The key again leaves, though agents work.
 const LEAVE: &str = "leave";
 
+/// The key again sends a command for a shell to the agent.
+const SHELL: &str = "shell";
+
 /// The key again empties the box.
 const EMPTY: &str = "empty";
 
