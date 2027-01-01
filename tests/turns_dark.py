@@ -117,8 +117,10 @@ class Terminal:
             os.kill(self.pid, 9)
         except ProcessLookupError:
             pass
-        os.waitpid(self.pid, 0)
+        # First: on macOS a program does not end before its terminal has been
+        # read to the end, or is gone.
         os.close(self.fd)
+        os.waitpid(self.pid, 0)
         shutil.rmtree(self.home, ignore_errors=True)
 
 
@@ -163,4 +165,5 @@ def main():
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(line_buffering=True)
     sys.exit(main())
