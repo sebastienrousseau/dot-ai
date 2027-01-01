@@ -5,6 +5,8 @@ A version without a change in this program says so.
 
 ## [0.2.584]
 
+- `dot ai status`, the bar of tmux and the notification know of an agent of
+  `dot ai` that waits for the person. They knew only of agents with hooks.
 - A first message that is a command which starts an AI tool, such as
   `cd x && claude --resume`, is not sent at once: it says to run it in a shell,
   and Enter again sends it.

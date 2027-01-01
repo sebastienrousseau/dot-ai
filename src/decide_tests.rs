@@ -291,3 +291,16 @@ fn the_bell_rings_for_a_question_or_an_end_nobody_saw() {
         assert!(!rings(before, after, true), "{before} {after}");
     }
 }
+
+#[test]
+fn the_others_are_told_of_a_question_and_of_an_agent_that_left() {
+    for is_loaded in [true, false] {
+        for state in [WORKING, ASKING, FAILED] {
+            assert_eq!(told(state, is_loaded), state);
+        }
+        for state in GONE..=u8::MAX {
+            assert_eq!(told(state, is_loaded), GONE);
+        }
+    }
+    assert_eq!((told(IDLE, true), told(IDLE, false)), (IDLE, GONE));
+}

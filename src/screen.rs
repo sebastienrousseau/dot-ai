@@ -27,6 +27,7 @@ mod rewind;
 pub mod rich;
 mod roster;
 mod sidebar;
+mod tells;
 pub mod theme;
 pub mod timeline;
 mod work;
@@ -38,6 +39,7 @@ use crate::decide;
 use crate::process::Process;
 use crate::provider::Access;
 use crate::threads::{Head, Store};
+use crate::watch::{Board, Event};
 pub use keys::FOLLOW_NO_MORE;
 use menu::Menu;
 pub use news::News;
@@ -92,6 +94,8 @@ pub struct World {
     pub still: bool,
     /// The tmux the screen stays in when its window closes, if it does.
     pub stays_in: Option<String>,
+    /// Where the rest of `dot` is told how the agents are.
+    pub board: Board,
     /// The time, in seconds since 1970.
     pub now: fn() -> u64,
 }
@@ -144,6 +148,8 @@ struct Live {
     unseen: bool,
     /// What the person has written and not sent.
     draft: String,
+    /// What the others were last told of it.
+    told: Option<Event>,
 }
 
 impl Live {
@@ -162,6 +168,7 @@ impl Live {
             counting: false,
             unseen: false,
             draft: String::new(),
+            told: None,
         }
     }
 
@@ -450,6 +457,7 @@ impl Drop for Screen {
             // Its process ends with it.
             let _ = self.live[at].talk.close();
             self.keep(at);
+            self.tell_gone(at);
         }
     }
 }
@@ -485,6 +493,7 @@ impl tea::Model for Screen {
             }
             other => self.person(other),
         };
+        self.tell();
         self.refresh();
         tea::batch([cmd, self.tick()])
     }

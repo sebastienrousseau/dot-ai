@@ -8,9 +8,12 @@
 
 use super::super::commands::{Command, KEYS, TABLE};
 use super::super::*;
-use super::stage::{AGENT, Stage, click, command, finish, hides, press, send, shows, text, wait};
+use super::stage::{
+    AGENT, Stage, click, command, finish, hides, press, send, settle, shows, text, wait,
+};
 use crate::provider::{Progress, Tool};
 use crate::threads::Item;
+use crate::watch::Event;
 use petitcarnets::testing::TestProgram;
 use std::collections::HashSet;
 use std::fs;
@@ -639,6 +642,8 @@ fn a_message_about_a_command_is_sent_at_once() {
         "explain cd x && claude --resume",
         "claude",
         "cd x && make test",
+        "cd x && make",
+        "make -j8",
         "codex resumes badly",
     ] {
         let mut test = stage.open(120, 50);
@@ -651,4 +656,56 @@ fn a_message_about_a_command_is_sent_at_once() {
     wait(&mut test, "Done now.");
     send(&mut test, "claude --resume x");
     hides(&test, "run it in a shell");
+}
+
+/// What the rest of `dot` was told last of the session `s1`.
+fn told(stage: &Stage) -> String {
+    let record = stage.folder.path.join("agents/claude/s1.json");
+    let event = fs::read(record).ok().and_then(|r| Event::parse(&r));
+    event.map_or(String::new(), |event| {
+        assert!(event.folder.ends_with("/harbor"), "{}", event.folder);
+        event.state
+    })
+}
+
+#[test]
+fn the_rest_of_dot_knows_of_an_agent_that_waits_for_the_person() {
+    let stage = Stage::new(AGENT);
+    let mut test = stage.open(120, 50);
+    assert_eq!(told(&stage), "", "nothing was asked of an agent yet");
+    send(&mut test, "hello");
+    wait(&mut test, "Done now.");
+    finish(&mut test);
+    assert_eq!(told(&stage), "idle");
+    send(&mut test, "ask me");
+    wait(&mut test, "make install");
+    assert_eq!(told(&stage), "blocked");
+    settle(&mut test);
+    test.type_text("y");
+    wait(&mut test, "It ran.");
+    finish(&mut test);
+    assert_eq!(told(&stage), "idle");
+    send(&mut test, "wait");
+    wait(&mut test, "Working on it");
+    assert_eq!(told(&stage), "running");
+    drop(test);
+    assert_eq!(told(&stage), "gone", "the screen ended, and its agent");
+}
+
+#[test]
+fn a_session_that_a_thread_leaves_is_gone() {
+    let stage = Stage::new(AGENT);
+    let mut screen = Screen::new(stage.world(), "");
+    let head = &mut screen.live[0].talk.head;
+    (head.agent, head.session) = ("claude".into(), "s1".into());
+    head.folder = "/harbor".into();
+    screen.live[0].talk.state = State::Working;
+    screen.tell();
+    assert_eq!(told(&stage), "running");
+    screen.live[0].talk.head.session = "s2".into();
+    screen.tell();
+    assert_eq!(told(&stage), "gone");
+    let other = stage.folder.path.join("agents/claude/s2.json");
+    let other = Event::parse(&fs::read(other).unwrap()).unwrap();
+    assert_eq!(other.state, "running");
 }
